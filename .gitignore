@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+output/
+assets.json
+REQUIREMENT.md
+docs/REQUIREMENT.md
+session-id.txt
+REVIEW.md
+clean-main/
+.DS_Store

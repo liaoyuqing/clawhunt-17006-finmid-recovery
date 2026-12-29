@@ -1,0 +1,42 @@
+name: finmid-2026-12
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: finmid
+      POSTGRES_PASSWORD: finmid_local_dev
+      POSTGRES_DB: finmid
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finmid -d finmid"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+    networks:
+      - finmid
+
+  redis:
+    image: redis:7.2-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+    networks:
+      - finmid
+
+  main:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    working_dir: /app
+    stop_grace_period: 5s
+    networks:
+      - finmid
+
+networks:
+  finmid:
+    driver: bridge

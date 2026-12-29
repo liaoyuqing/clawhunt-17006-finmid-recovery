@@ -1,0 +1,36 @@
+# Anonymous access check (repository page, API, raw files) - recorded 2026-12-29
+
+## Snapshot 1 - commit d8a57b1 (85 blobs)
+repo_page=200
+api_repo=200
+private=False default_branch=main
+raw README.md status_and_bytes=200 7541
+raw instruction.md status_and_bytes=200 9566
+raw environment/docker-compose.yaml status_and_bytes=200 782
+raw environment/Dockerfile status_and_bytes=200 615
+raw solution/finmid_recover.py status_and_bytes=200 17267
+raw solution/solve.sh status_and_bytes=200 458
+raw tests/test_recovery.py status_and_bytes=200 17779
+raw tests/golden.json status_and_bytes=200 6401
+raw docs/DESIGN.md status_and_bytes=200 10147
+raw docs/mutation-report.md status_and_bytes=200 10671
+raw docs/ac5-audit.txt status_and_bytes=200 2325
+raw docs/evidence/container-oracle.txt status_and_bytes=200 3513
+raw milestones/milestones.md status_and_bytes=200 4857
+raw milestones/dependency.svg status_and_bytes=200 4483
+raw SOURCES.csv status_and_bytes=200 3305
+raw LICENSE status_and_bytes=200 1771
+raw trial/TRIAL.md status_and_bytes=200 4413
+raw trial/transcript.md status_and_bytes=200 11962
+
+## Snapshot 2 - commit aeb8ffa (88 blobs)
+private=False default_branch=main
+tree_truncated=False blobs=88
+supplement raw docs/evidence/anon-check.txt status_and_bytes=200 1158
+supplement raw docs/evidence/delivery-lint.txt status_and_bytes=200 530
+supplement raw docs/evidence/solution-draft.txt status_and_bytes=200 1122
+supplement raw docs/evidence/README.md status_and_bytes=200 2513
+
+Note: commit ids are recorded as 7-character short ids. A later cleanup commit
+(AC1 hygiene pass) removed internal handoff files and refreshed this log; see the
+review package and the repository README for the final state.

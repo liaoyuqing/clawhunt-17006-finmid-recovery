@@ -1,0 +1,9 @@
+flowchart TD
+  M0["M0 Receipt and evidence freeze (H0-H2)"] --> M1["M1 Diagnose faults and quantify damage (H2-H10)"]
+  M1 --> M2["M2 Reference recovery implementation (H10-H24)"]
+  M1 --> M3["M3 Independent judge suite and baselines (H24-H40)"]
+  M2 --> M3
+  M2 --> M4["M4 Mutation testing of the judge (H40-H56)"]
+  M3 --> M4
+  M4 --> M5["M5 Model trial, anti-cheat audit, provenance, packaging (H56-H72)"]
+  M3 --> M5

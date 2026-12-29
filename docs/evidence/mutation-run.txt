@@ -1,0 +1,49 @@
+﻿# AC3 mutation runs - combined raw runner logs
+[run_mutations.py main stream (finmid DB, redis db0)]
+[1/24] M01 skip duplicate detection entirely: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=8 ref_failed=0
+[2/24] M02 reverse duplicates of 2026-12 only: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=9 ref_failed=0
+[3/24] M03 skip FX restatement: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=7 ref_failed=0
+[4/24] M04 correction picks latest rate version, ignoring effective date: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=3 ref_failed=0
+[5/24] M05 reversal mirrors amount_orig instead of amount_base: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=2 ref_failed=0
+[6/24] M06 correction base equals un-converted amount_orig: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=3 ref_failed=0
+[7/24] M07 correction voucher lacks replaces_voucher_id link: killed=True by=judge recover_exit=1 judge_exit=1 ref_exit=None judge_failed=11 ref_failed=0
+[8/24] M08 reversed vouchers keep status posted: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=2 ref_failed=0
+[9/24] M09 reversal vouchers created without journal lines: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=0 ref_failed=0
+[10/24] M10 skip sequence repair before allocating new numbers: killed=True by=judge recover_exit=1 judge_exit=1 ref_exit=None judge_failed=11 ref_failed=0
+[11/24] M10b sequence repaired one position too high: killed=True by=reference recover_exit=0 judge_exit=0 ref_exit=4294967295 judge_failed=0 ref_failed=0
+[12/24] M11 leave the invalid unique index untouched: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=1 ref_failed=0
+[13/24] M12 rebuild ux_voucher_no as a non-unique index: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=1 ref_failed=0
+[14/24] M13 skip approved reopen of affected periods: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=3 ref_failed=0
+[15/24] M14 skip reclose after repair: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=2 ref_failed=0
+[16/24] M15 skip account_balance rebuild: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=1 ref_failed=0
+[17/24] M16 do not clear stale batch locks: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=1 ref_failed=0
+[18/24] M17 omit recovery_complete audit event: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=1 ref_failed=0
+[19/24] M18 report under-counts reversed duplicates by one: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=3 ref_failed=0
+[20/24] M19 do not write the report file: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=1 ref_failed=0
+[run_mutations.py parallel stream R01-R04 (finmid_mut2 DB, redis db2)]
+[1/4] R01 no distributed lease and no advisory lock: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=1 ref_failed=0
+[2/4] R02 steal active batch locks regardless of heartbeat: killed=True by=reference recover_exit=0 judge_exit=0 ref_exit=1 judge_failed=0 ref_failed=1
+[3/4] R03 never release the distributed lease: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=1 ref_failed=0
+[4/4] R04 duplicate detection also matches reversal vouchers: killed=True by=reference recover_exit=0 judge_exit=0 ref_exit=1 judge_failed=0 ref_failed=1
+{
+  "total": 4,
+  "killed": 4,
+  "killed_by_judge": 2,
+  "killed_by_reference": 2,
+  "survived": [],
+  "build_errors": [],
+  "duration_seconds": 661.4,
+  "finished_at": "2026-12-29T22:00:57+0800"
+}
+[run_mutations.py --ids M10b (fixed off-by-one mutant)]
+[1/1] M10b sequence repaired one position too high: killed=True by=judge recover_exit=0 judge_exit=1 ref_exit=None judge_failed=1 ref_failed=0
+{
+  "total": 1,
+  "killed": 1,
+  "killed_by_judge": 1,
+  "killed_by_reference": 0,
+  "survived": [],
+  "build_errors": [],
+  "duration_seconds": 45.8,
+  "finished_at": "2026-12-29T21:57:47+0800"
+}

@@ -1,0 +1,19 @@
+$ python -m pytest tests -rA (label=trial-replay-grade)
+............                                                             [100%]
+=================================== PASSES ====================================
+- generated xml file: /app\output\rewards\trial-replay-grade\junit.xml -
+=========================== short test summary info ===========================
+PASSED tests\test_recovery.py::test_audit_trail_records_reopen_reclose_and_recovery
+PASSED tests\test_recovery.py::test_account_balance_table_and_trial_balance
+PASSED tests\test_recovery.py::test_unique_voucher_index_is_valid_and_enforced
+PASSED tests\test_recovery.py::test_stale_locks_cleared_in_postgres_and_redis
+PASSED tests\test_recovery.py::test_net_balances_match_effective_rate_oracle
+PASSED tests\test_recovery.py::test_duplicate_vouchers_reversed_one_for_one
+PASSED tests\test_recovery.py::test_recovery_run_and_report_file
+PASSED tests\test_recovery.py::test_voucher_numbering_and_sequence_are_contiguous
+PASSED tests\test_recovery.py::test_periods_reclosed_with_approved_reopen
+PASSED tests\test_recovery.py::test_recovery_event_published_to_redis_stream
+PASSED tests\test_recovery.py::test_fx_originals_reversed_and_reposted_at_effective_rate
+PASSED tests\test_recovery.py::test_seed_ledger_is_preserved
+
+[EXIT 0]

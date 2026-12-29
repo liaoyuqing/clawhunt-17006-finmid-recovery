@@ -1,0 +1,22 @@
+[PASS] audit started :: 2026-12-29T22:11:51+0800
+[PASS] task definition manifest unchanged during trial :: MANIFEST_OK
+[PASS] agent environment image contains no reference/judge code :: []
+[PASS] Dockerfile only copies app package and entrypoint
+[PASS] trial transcript exists :: /app\trial\transcript.md (12071 bytes)
+[PASS] trial repair script exists :: /app\trial\repair\repair.py
+[PASS] trial report exists and reports a recovered, balanced ledger :: status=recovered run_id=1
+[PASS] trial-produced database state snapshotted :: {"vouchers": 44252, "journal_lines": 88504, "reversed": 12926, "reversals": 12926, "corrections": 326, "max_voucher_no": 44252, "sequence": 44252, "periods_closed_v2": 36, "period_reopen_rows": 36, "audit_reopen": 36, "audit_recovery": 1, "recovery_runs_completed": 1, "batch_lock_rows": 0, "index_valid_unique": true, "trial_balance_imbalance": "0.00"}
+trial grade: exit=0 reward=1 passed=12 failed=0
+[PASS] trial code similarity to reference below 0.55 :: ratio=0.064
+[PASS] shared long-line overlap with reference below 10% of the larger file :: shared=13 of 340 (0.038); sample=['"INSERT INTO account_balance (period_code, account_id, debit_total, credit_total, net_signed) "', '"INSERT INTO audit_log (created_at, actor, action, period_code, entity, detail) "', '"INSERT INTO journal_line (voucher_id, account_id, dc, amount) "']
+[PASS] trial script is not a byte copy of the reference
+[PASS] transcript contains no reference/judge paths :: []
+[PASS] replay database reseeded :: seed_exit=0
+[PASS] trial script replays cleanly on a fresh seed :: exit=0
+[PASS] replayed trial earns the same reward as the graded trial :: trial=1 replay=1
+
+trial_grade={"exit": 0, "reward": 1, "passed": 12, "failed": 0, "failed_tests": []}
+replay={"executed": true, "exit": 0, "duration_seconds": 103.9, "tail": ["[2026-12-29T14:15:27.139532+00:00] appended recovery.completed event to finmid:events for run_id=1", "[2026-12-29T14:15:27.140051+00:00] RECOVERY COMPLETE", "[2026-12-29T14:15:27.156015+00:00] released redis lease"], "grade": {"exit": 0, "reward": 1, "passed": 12, "failed": 0, "failed_tests": []}}
+similarity_ratio=0.064 shared_long_lines=13 shared_ratio=0.038
+manifest=docs/manifest.json transcript=trial/transcript.md script=trial/repair/repair.py
+AUDIT_RESULT=PASS

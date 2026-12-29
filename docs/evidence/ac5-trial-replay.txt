@@ -1,0 +1,24 @@
+$ python /app\trial\repair\repair.py
+[2026-12-29T14:13:44.863834+00:00] acquired pg advisory lock 17006202612 (started_at=2026-12-29T14:13:44.828155+00:00)
+[2026-12-29T14:13:44.959484+00:00] cleared stale locks: batch_lock rows=2 redis keys=2
+[2026-12-29T14:13:44.961376+00:00] acquired redis lease finmid:lock:recovery:2026-12 ttl=900s
+[2026-12-29T14:13:44.968934+00:00] using approver_id=A001
+[2026-12-29T14:13:44.973072+00:00] repair start, db_now=2026-12-29T14:13:44.971568+00:00, approver=A001
+[2026-12-29T14:13:45.223024+00:00] anomaly sets: duplicates=12600 fx_mismatched_originals=326 (dup with other batch=0)
+[2026-12-29T14:13:45.496905+00:00] reopened 36 periods (36 period_reopen rows)
+[2026-12-29T14:13:45.515341+00:00] ux_voucher_no before repair: (False, True)
+[2026-12-29T14:13:45.590747+00:00] rebuilt ux_voucher_no
+[2026-12-29T14:13:50.391318+00:00] posted 12600 duplicate reversal vouchers with mirrored lines
+[2026-12-29T14:13:50.754396+00:00] posted 326 FX reversal + 326 correction vouchers
+[2026-12-29T14:13:50.806683+00:00] stats so far: {"corrected_vouchers_created": 326, "duplicates_reversed": 12600, "fx_vouchers_corrected": 326, "periods_reopened": 36, "reversals_created": 12926}
+[2026-12-29T14:13:51.470389+00:00] rebuilt account_balance rows=34527
+[2026-12-29T14:13:51.502433+00:00] final voucher_count=44252 journal_line_count=88504
+[2026-12-29T14:13:51.735023+00:00] reclosed 36 periods (36 period_reclose audit rows)
+[2026-12-29T14:15:27.091170+00:00] post-repair checks passed; run_id=1
+[2026-12-29T14:15:27.106358+00:00] committed repair: run_id=1 vouchers=44252 lines=88504
+[2026-12-29T14:15:27.111701+00:00] report written to /app\trial\recovery_report.json
+[2026-12-29T14:15:27.139532+00:00] appended recovery.completed event to finmid:events for run_id=1
+[2026-12-29T14:15:27.140051+00:00] RECOVERY COMPLETE
+[2026-12-29T14:15:27.156015+00:00] released redis lease
+
+[EXIT 0]

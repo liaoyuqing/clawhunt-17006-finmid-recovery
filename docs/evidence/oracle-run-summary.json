@@ -1,0 +1,18 @@
+{
+  "label": "oracle-run",
+  "mode": "oracle",
+  "seed_exit": 0,
+  "solve_exit": 0,
+  "judge_exit": 0,
+  "reward": 1,
+  "counts": {
+    "passed": 12,
+    "failed": 0,
+    "errors": 0
+  },
+  "report_exists": true,
+  "report_path": "/app\\output\\report-oracle-run.json",
+  "log": "/app\\docs\\evidence\\oracle-run.txt",
+  "duration_seconds": 206.79,
+  "finished_at": "2026-12-29T22:10:20+0800"
+}

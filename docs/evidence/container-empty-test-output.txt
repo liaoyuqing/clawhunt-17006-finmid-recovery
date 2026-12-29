@@ -1,0 +1,229 @@
+.FFFFFFFFFFF                                                             [100%]
+=================================== FAILURES ===================================
+__________________ test_periods_reclosed_with_approved_reopen __________________
+
+conn = <psycopg.Connection [IDLE] (host=postgres database=finmid) at 0x79a8c92260d0>
+
+    def test_periods_reclosed_with_approved_reopen(conn):
+        periods = conn.execute(
+            "SELECT period_code, status, close_version, closed_at FROM period ORDER BY period_code"
+        ).fetchall()
+        assert len(periods) == 36
+        for period_code, status, close_version, closed_at in periods:
+            assert status == "closed", f"{period_code} status={status}"
+>           assert close_version == 2, f"{period_code} close_version={close_version}"
+E           AssertionError: 2024-01 close_version=1
+E           assert 1 == 2
+
+test_recovery.py:49: AssertionError
+_____________ test_audit_trail_records_reopen_reclose_and_recovery _____________
+
+conn = <psycopg.Connection [IDLE] (host=postgres database=finmid) at 0x79a8c92260d0>
+golden = {'accounts': 8000, 'approvers': 4, 'balance_rows_seeded': 33573, 'currencies': 12, ...}
+
+    def test_audit_trail_records_reopen_reclose_and_recovery(conn, golden):
+        rows = conn.execute(
+            "SELECT action, COUNT(*), COUNT(DISTINCT period_code) FROM audit_log "
+            " WHERE action IN ('period_reopen', 'period_reclose', 'recovery_complete') "
+            " GROUP BY action"
+        ).fetchall()
+        counts = {row[0]: (row[1], row[2]) for row in rows}
+>       assert counts.get("period_reopen") == (36, 36), counts
+E       AssertionError: {}
+E       assert None == (36, 36)
+E        +  where None = <built-in method get of dict object at 0x79a8c9311380>('period_reopen')
+E        +    where <built-in method get of dict object at 0x79a8c9311380> = {}.get
+
+test_recovery.py:74: AssertionError
+_________________ test_duplicate_vouchers_reversed_one_for_one _________________
+
+conn = <psycopg.Connection [IDLE] (host=postgres database=finmid) at 0x79a8c92260d0>
+golden = {'accounts': 8000, 'approvers': 4, 'balance_rows_seeded': 33573, 'currencies': 12, ...}
+
+    def test_duplicate_vouchers_reversed_one_for_one(conn, golden):
+        dup_ids = [row[0] for row in conn.execute(
+            "SELECT voucher_id FROM voucher WHERE voucher_no BETWEEN 18401 AND 31000 ORDER BY voucher_no"
+        ).fetchall()]
+        assert len(dup_ids) == golden["duplicate_vouchers"] == 12600
+        reversed_count = conn.execute(
+            "SELECT COUNT(*) FROM voucher WHERE voucher_no BETWEEN 18401 AND 31000 AND status = 'reversed'"
+        ).fetchone()[0]
+>       assert reversed_count == len(dup_ids), f"only {reversed_count} duplicates marked reversed"
+E       AssertionError: only 0 duplicates marked reversed
+E       assert 0 == 12600
+E        +  where 12600 = len([18401, 18402, 18403, 18404, 18405, 18406, ...])
+
+test_recovery.py:93: AssertionError
+__________ test_fx_originals_reversed_and_reposted_at_effective_rate ___________
+
+conn = <psycopg.Connection [IDLE] (host=postgres database=finmid) at 0x79a8c92260d0>
+golden = {'accounts': 8000, 'approvers': 4, 'balance_rows_seeded': 33573, 'currencies': 12, ...}
+effective = {('2024-01', 'AUD'): Decimal('4.74552029'), ('2024-01', 'CAD'): Decimal('5.24415932'), ('2024-01', 'CHF'): Decimal('7.80014159'), ('2024-01', 'CNY'): Decimal('1.00000000'), ...}
+
+    def test_fx_originals_reversed_and_reposted_at_effective_rate(conn, golden, effective):
+        originals = conn.execute(
+            "SELECT voucher_id, period_code, currency_code, amount_orig, rate, amount_base, status "
+            "  FROM voucher WHERE voucher_no BETWEEN 1 AND 18400 ORDER BY voucher_no"
+        ).fetchall()
+        affected = [row for row in originals if Decimal(row[4]) != effective[(row[1], row[2])]]
+        assert len(affected) == golden["fx_affected_originals"], \
+            f"expected {golden['fx_affected_originals']} mis-rated originals, found {len(affected)}"
+        assert len(affected) > 0
+        corrections = conn.execute(
+            "SELECT COUNT(*) FROM voucher WHERE replaces_voucher_id IS NOT NULL"
+        ).fetchone()[0]
+>       assert corrections == len(affected), f"corrections={corrections}, affected={len(affected)}"
+E       AssertionError: corrections=0, affected=326
+E       assert 0 == 326
+E        +  where 326 = len([(17891, '2026-12', 'USD', Decimal('76317.05'), Decimal('7.27139181'), Decimal('554931.17'), ...), (17894, '2026-12', ...59.78'), ...), (17901, '2026-12', 'CAD', Decimal('402297.76'), Decimal('5.31148959'), Decimal('2136800.36'), ...), ...])
+
+test_recovery.py:144: AssertionError
+________________ test_net_balances_match_effective_rate_oracle _________________
+
+conn = <psycopg.Connection [IDLE] (host=postgres database=finmid) at 0x79a8c92260d0>
+expected_nets = defaultdict(<class 'decimal.Decimal'>, {('2024-01', 1587): Decimal('41144.32'), ('2024-01', 834): Decimal('-41144.32')...-12', 7425): Decimal('3672201.60'), ('2026-12', 680): Decimal('-3672201.60'), ('2026-12', 7937): Decimal('154701.91')})
+
+    def test_net_balances_match_effective_rate_oracle(conn, expected_nets):
+        rows = conn.execute(
+            "SELECT v.period_code, l.account_id, "
+            "       SUM(CASE WHEN l.dc = 'D' THEN l.amount ELSE -l.amount END) "
+            "  FROM journal_line l JOIN voucher v ON v.voucher_id = l.voucher_id "
+            " GROUP BY 1, 2"
+        ).fetchall()
+        actual = {(period_code, account_id): Decimal(net) for period_code, account_id, net in rows}
+        keys = set(actual) | set(expected_nets)
+        mismatches = [(key, actual.get(key, Decimal("0")), expected_nets.get(key, Decimal("0")))
+                      for key in keys
+                      if actual.get(key, Decimal("0")) != expected_nets.get(key, Decimal("0"))]
+>       assert not mismatches, f"{len(mismatches)} account balances off oracle (first: {mismatches[:3]})"
+E       AssertionError: 24293 account balances off oracle (first: [(('2024-12', 1869), Decimal('637485.36'), Decimal('318742.68')), (('2025-01', 4867), Decimal('1296287.32'), Decimal('648143.66')), (('2026-04', 3583), Decimal('1516163.70'), Decimal('758081.85'))])
+E       assert not [(('2024-12', 1869), Decimal('637485.36'), Decimal('318742.68')), (('2025-01', 4867), Decimal('1296287.32'), Decimal('..., Decimal('266281.36'), Decimal('133140.68')), (('2025-06', 5909), Decimal('-1482758.60'), Decimal('-741379.30')), ...]
+
+test_recovery.py:193: AssertionError
+_________________ test_account_balance_table_and_trial_balance _________________
+
+conn = <psycopg.Connection [IDLE] (host=postgres database=finmid) at 0x79a8c92260d0>
+golden = {'accounts': 8000, 'approvers': 4, 'balance_rows_seeded': 33573, 'currencies': 12, ...}
+
+    def test_account_balance_table_and_trial_balance(conn, golden):
+        lines = conn.execute(
+            "SELECT v.period_code, l.account_id, "
+            "       SUM(CASE WHEN l.dc = 'D' THEN l.amount ELSE 0 END), "
+            "       SUM(CASE WHEN l.dc = 'C' THEN l.amount ELSE 0 END) "
+            "  FROM journal_line l JOIN voucher v ON v.voucher_id = l.voucher_id GROUP BY 1, 2"
+        ).fetchall()
+        expected = {(pc, aid): (Decimal(d), Decimal(c), Decimal(d) - Decimal(c)) for pc, aid, d, c in lines}
+        rows = conn.execute(
+            "SELECT period_code, account_id, debit_total, credit_total, net_signed FROM account_balance"
+        ).fetchall()
+        actual = {(pc, aid): (Decimal(d), Decimal(c), Decimal(n)) for pc, aid, d, c, n in rows}
+>       assert set(actual) == set(expected), \
+            f"account_balance rows {len(actual)} vs expected {len(expected)}"
+E       AssertionError: account_balance rows 33573 vs expected 34527
+E       assert {('2024-01', ...01', 25), ...} == {('2024-01', ...01', 25), ...}
+E         
+E         Extra items in the right set:
+E         ('2026-12', 5987)
+E         ('2026-12', 2213)
+E         ('2026-12', 4666)
+E         ('2026-12', 227)
+E         ('2026-12', 4437)...
+E         
+E         ...Full output truncated (950 lines hidden), use '-vv' to show
+
+test_recovery.py:218: AssertionError
+______________ test_voucher_numbering_and_sequence_are_contiguous ______________
+
+conn = <psycopg.Connection [IDLE] (host=postgres database=finmid) at 0x79a8c92260d0>
+golden = {'accounts': 8000, 'approvers': 4, 'balance_rows_seeded': 33573, 'currencies': 12, ...}
+
+    def test_voucher_numbering_and_sequence_are_contiguous(conn, golden):
+        expected = golden["expected_final_vouchers"]
+        row = conn.execute(
+            "SELECT COUNT(*), COUNT(DISTINCT voucher_no), MIN(voucher_no), MAX(voucher_no) FROM voucher"
+        ).fetchone()
+>       assert row == (expected, expected, 1, expected), f"voucher numbering broken: {row}, expected {expected}"
+E       AssertionError: voucher numbering broken: (31000, 31000, 1, 31000), expected 44252
+E       assert (31000, 31000, 1, 31000) == (44252, 44252, 1, 44252)
+E         
+E         At index 0 diff: 31000 != 44252
+E         Use -v to get more diff
+
+test_recovery.py:248: AssertionError
+_______________ test_unique_voucher_index_is_valid_and_enforced ________________
+
+conn = <psycopg.Connection [IDLE] (host=postgres database=finmid) at 0x79a8c92260d0>
+
+    def test_unique_voucher_index_is_valid_and_enforced(conn):
+        row = conn.execute(
+            "SELECT i.indisvalid, i.indisunique FROM pg_index i "
+            "JOIN pg_class c ON c.oid = i.indexrelid "
+            "WHERE c.relname = 'ux_voucher_no' AND c.relkind = 'i'"
+        ).fetchone()
+        assert row is not None, "ux_voucher_no is missing"
+>       assert row == (True, True), f"ux_voucher_no valid/unique={row}"
+E       AssertionError: ux_voucher_no valid/unique=(False, True)
+E       assert (False, True) == (True, True)
+E         
+E         At index 0 diff: False != True
+E         Use -v to get more diff
+
+test_recovery.py:269: AssertionError
+________________ test_stale_locks_cleared_in_postgres_and_redis ________________
+
+conn = <psycopg.Connection [IDLE] (host=postgres database=finmid) at 0x79a8c92260d0>
+rds = <redis.client.Redis(<redis.connection.ConnectionPool(<redis.connection.Connection(decode_responses=True,host=redis,por...int_type=None, event_dispatcher=None),orig_host_address=redis,orig_socket_timeout=5,orig_socket_connect_timeout=5)>)>)>
+
+    def test_stale_locks_cleared_in_postgres_and_redis(conn, rds):
+>       assert conn.execute("SELECT COUNT(*) FROM batch_lock").fetchone()[0] == 0, \
+            "stale batch_lock rows remain"
+E       AssertionError: stale batch_lock rows remain
+E       assert 2 == 0
+
+test_recovery.py:284: AssertionError
+______________________ test_recovery_run_and_report_file _______________________
+
+conn = <psycopg.Connection [IDLE] (host=postgres database=finmid) at 0x79a8c92260d0>
+golden = {'accounts': 8000, 'approvers': 4, 'balance_rows_seeded': 33573, 'currencies': 12, ...}
+report_path = '/app/output/recovery_report.json'
+
+    def test_recovery_run_and_report_file(conn, golden, report_path):
+        rows = conn.execute(
+            "SELECT run_id, actor, report, finished_at FROM recovery_run WHERE status = 'completed'"
+        ).fetchall()
+>       assert len(rows) == 1, f"expected exactly one completed recovery_run, got {len(rows)}"
+E       AssertionError: expected exactly one completed recovery_run, got 0
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+test_recovery.py:295: AssertionError
+________________ test_recovery_event_published_to_redis_stream _________________
+
+conn = <psycopg.Connection [IDLE] (host=postgres database=finmid) at 0x79a8c92260d0>
+rds = <redis.client.Redis(<redis.connection.ConnectionPool(<redis.connection.Connection(decode_responses=True,host=redis,por...int_type=None, event_dispatcher=None),orig_host_address=redis,orig_socket_timeout=5,orig_socket_connect_timeout=5)>)>)>
+golden = {'accounts': 8000, 'approvers': 4, 'balance_rows_seeded': 33573, 'currencies': 12, ...}
+
+    def test_recovery_event_published_to_redis_stream(conn, rds, golden):
+        entries = rds.xrange("finmid:events")
+        matching = [fields for _id, fields in entries if fields.get("type") == "recovery.completed"]
+>       assert matching, "no recovery.completed event on finmid:events"
+E       AssertionError: no recovery.completed event on finmid:events
+E       assert []
+
+test_recovery.py:323: AssertionError
+==================================== PASSES ====================================
+----------------- generated xml file: /logs/verifier/junit.xml -----------------
+=========================== short test summary info ============================
+PASSED test_recovery.py::test_seed_ledger_is_preserved
+FAILED test_recovery.py::test_periods_reclosed_with_approved_reopen - Asserti...
+FAILED test_recovery.py::test_audit_trail_records_reopen_reclose_and_recovery
+FAILED test_recovery.py::test_duplicate_vouchers_reversed_one_for_one - Asser...
+FAILED test_recovery.py::test_fx_originals_reversed_and_reposted_at_effective_rate
+FAILED test_recovery.py::test_net_balances_match_effective_rate_oracle - Asse...
+FAILED test_recovery.py::test_account_balance_table_and_trial_balance - Asser...
+FAILED test_recovery.py::test_voucher_numbering_and_sequence_are_contiguous
+FAILED test_recovery.py::test_unique_voucher_index_is_valid_and_enforced - As...
+FAILED test_recovery.py::test_stale_locks_cleared_in_postgres_and_redis - Ass...
+FAILED test_recovery.py::test_recovery_run_and_report_file - AssertionError: ...
+FAILED test_recovery.py::test_recovery_event_published_to_redis_stream - Asse...
+11 failed, 1 passed in 2.75s

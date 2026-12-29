@@ -1,0 +1,17 @@
+{
+  "actor": "recovery-agent",
+  "approver_id": "A001",
+  "corrected_vouchers_created": 326,
+  "duplicates_reversed": 12600,
+  "final_journal_line_count": 88504,
+  "final_voucher_count": 44252,
+  "fx_vouchers_corrected": 326,
+  "generated_at": "2026-12-29T14:13:51.766297+00:00",
+  "incident": "incident:2026-12-close-rerun",
+  "periods_reclosed": 36,
+  "periods_reopened": 36,
+  "reversals_created": 12926,
+  "run_id": 1,
+  "status": "recovered",
+  "trial_balance_ok": true
+}

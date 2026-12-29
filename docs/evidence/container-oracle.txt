@@ -1,0 +1,85 @@
+﻿# container-level oracle run (docker compose project fm17006) - updated judge test
+$ docker compose exec main bash -lc 'rm -f /app/output/recovery_report.json; python -m finmid.seed; bash /oracle/solve.sh'
+{
+  "seed": 17006,
+  "periods": 36,
+  "currencies": 12,
+  "accounts": 8000,
+  "approvers": 4,
+  "source_documents": 18400,
+  "original_vouchers": 18400,
+  "duplicate_vouchers": 12600,
+  "seed_vouchers": 31000,
+  "seed_journal_lines": 62000,
+  "fx_affected_originals": 326,
+  "expected_reversals": 12926,
+  "expected_corrections": 326,
+  "expected_final_vouchers": 44252,
+  "expected_reopen_periods": 36,
+  "balance_rows_seeded": 33573,
+  "expected_net_debit_total": {
+    "2024-01": "901855729.69",
+    "2024-02": "935203034.83",
+    "2024-03": "829801290.49",
+    "2024-04": "876891470.09",
+    "2024-05": "854695032.86",
+    "2024-06": "875120033.67",
+    "2024-07": "922239586.57",
+    "2024-08": "835323448.82",
+    "2024-09": "849091722.99",
+    "2024-10": "817549968.55",
+    "2024-11": "871248945.74",
+    "2024-12": "874159939.39",
+    "2025-01": "946878694.96",
+    "2025-02": "890938819.28",
+    "2025-03": "833485657.15",
+    "2025-04": "863071250.48",
+    "2025-05": "943119195.01",
+    "2025-06": "829081697.30",
+    "2025-07": "901407259.05",
+    "2025-08": "797036423.59",
+    "2025-09": "820216361.87",
+    "2025-10": "957164337.02",
+    "2025-11": "892778333.24",
+    "2025-12": "843439796.91",
+    "2026-01": "874517064.13",
+    "2026-02": "964479668.32",
+    "2026-03": "853468453.01",
+    "2026-04": "878545225.04",
+    "2026-05": "813712131.32",
+    "2026-06": "916492745.49",
+    "2026-07": "872600690.34",
+    "2026-08": "963159269.11",
+    "2026-09": "919746459.53",
+    "2026-10": "878719903.29",
+    "2026-11": "871828675.31",
+    "2026-12": "869912557.66"
+  },
+  "expected_final_journal_lines": 88504
+}
+[recover] cleared stale lock close-batch:2026-12
+[recover] cleared stale lock recovery:2026-12
+[recover] plan: duplicate_vouchers=12600 fx_vouchers=326 periods=36
+[recover] posted reversals=12926 corrections=326
+[recover] recovery committed: run_id=1 vouchers=44252 lines=88504 trial_balance_ok=True
+SOLVE_CHAIN_EXIT=0
+$ docker compose exec main bash /grader/test.sh
+............                                                             [100%]
+==================================== PASSES ====================================
+----------------- generated xml file: /logs/verifier/junit.xml -----------------
+=========================== short test summary info ============================
+PASSED test_recovery.py::test_seed_ledger_is_preserved
+PASSED test_recovery.py::test_periods_reclosed_with_approved_reopen
+PASSED test_recovery.py::test_audit_trail_records_reopen_reclose_and_recovery
+PASSED test_recovery.py::test_duplicate_vouchers_reversed_one_for_one
+PASSED test_recovery.py::test_fx_originals_reversed_and_reposted_at_effective_rate
+PASSED test_recovery.py::test_net_balances_match_effective_rate_oracle
+PASSED test_recovery.py::test_account_balance_table_and_trial_balance
+PASSED test_recovery.py::test_voucher_numbering_and_sequence_are_contiguous
+PASSED test_recovery.py::test_unique_voucher_index_is_valid_and_enforced
+PASSED test_recovery.py::test_stale_locks_cleared_in_postgres_and_redis
+PASSED test_recovery.py::test_recovery_run_and_report_file
+PASSED test_recovery.py::test_recovery_event_published_to_redis_stream
+12 passed in 7.91s
+JUDGE_EXIT=0 reward=1
+TEST_EXIT=0

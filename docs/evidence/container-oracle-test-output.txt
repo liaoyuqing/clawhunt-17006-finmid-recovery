@@ -1,0 +1,17 @@
+............                                                             [100%]
+==================================== PASSES ====================================
+----------------- generated xml file: /logs/verifier/junit.xml -----------------
+=========================== short test summary info ============================
+PASSED test_recovery.py::test_seed_ledger_is_preserved
+PASSED test_recovery.py::test_periods_reclosed_with_approved_reopen
+PASSED test_recovery.py::test_audit_trail_records_reopen_reclose_and_recovery
+PASSED test_recovery.py::test_duplicate_vouchers_reversed_one_for_one
+PASSED test_recovery.py::test_fx_originals_reversed_and_reposted_at_effective_rate
+PASSED test_recovery.py::test_net_balances_match_effective_rate_oracle
+PASSED test_recovery.py::test_account_balance_table_and_trial_balance
+PASSED test_recovery.py::test_voucher_numbering_and_sequence_are_contiguous
+PASSED test_recovery.py::test_unique_voucher_index_is_valid_and_enforced
+PASSED test_recovery.py::test_stale_locks_cleared_in_postgres_and_redis
+PASSED test_recovery.py::test_recovery_run_and_report_file
+PASSED test_recovery.py::test_recovery_event_published_to_redis_stream
+12 passed in 7.91s

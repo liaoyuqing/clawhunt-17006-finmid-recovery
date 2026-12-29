@@ -1,0 +1,17 @@
+{
+  "vouchers": 44252,
+  "journal_lines": 88504,
+  "reversed": 12926,
+  "reversals": 12926,
+  "corrections": 326,
+  "max_voucher_no": 44252,
+  "sequence": 44252,
+  "periods_closed_v2": 36,
+  "period_reopen_rows": 36,
+  "audit_reopen": 36,
+  "audit_recovery": 1,
+  "recovery_runs_completed": 1,
+  "batch_lock_rows": 0,
+  "index_valid_unique": true,
+  "trial_balance_imbalance": "0.00"
+}

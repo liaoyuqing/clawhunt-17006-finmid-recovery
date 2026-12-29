@@ -1,0 +1,3 @@
+$ node solution.mjs Halcyon 17006 draft --text 17006-v1.md --assets assets.json --json output/draft-result.json
+HTTP 200  draft 结果: {"problem_id":17006,"draft":true,"version":1,"message":"Draft saved — visible to the poster as a preview; submit formally when ready."}
+EXIT=0

@@ -1,0 +1,27 @@
+{
+  "count": 22,
+  "files": {
+    "environment/Dockerfile": "50f9dddbf353a4d291a9d7c585d1216274be7d62bb3cfd3b8c953f6f6d3df637",
+    "environment/app/finmid/__init__.py": "1f5b73626bc0c25d977bea7d5329c88bb05ab943df30a0b447066d8b76c2894c",
+    "environment/app/finmid/config.py": "d3f7dfb6aa2a4826e01b966f5685802416e289cb6bc4eec0b9e2b0b73df0c3f7",
+    "environment/app/finmid/control_plane.py": "3c6dce4cc835b598ca925f1d45486c188618744385ea97f94d2457fa671f8fc4",
+    "environment/app/finmid/db.py": "01de31215e86aee425e02a1498b91b2251506e0e905f9b75d57de8b770f7932b",
+    "environment/app/finmid/reopen.py": "5b46c509832dda8466017ee53f118821cdddf222a93895dba9afca641896b252",
+    "environment/app/finmid/schema.sql": "f4a9fdcc21920d0b5408243791acd7417bea8bb4e41ab1e6e3b7860fd4fa645f",
+    "environment/app/finmid/seed.py": "56d87f8679c9c6797f5ef77af5e9827339ac8f4e73542e00c9b0cfe670c8c5d0",
+    "environment/docker-compose.yaml": "8c51a021422be7b046c32c7ac7b734645800bddb4916f09522b276c3e670727b",
+    "environment/entrypoint.sh": "fb529983c6ab047f67925f8a7f7332356b2e57173b7aa62d646aea8ed94cf1f9",
+    "environment/requirements.txt": "8fdb5cb058fb354691b2f8aba66b962e947b9b6d26a5969f4d2674cd859d44e9",
+    "instruction.md": "07eed13dad7d820225a59edeb121ccb3234dbcff587f49b887ac0f30e6c1914d",
+    "solution/finmid_recover.py": "049a84efa76f5d12682f9f7ade3be0a73f30f7d0d6e6e7a600608fc79b44b2ff",
+    "solution/solve.sh": "5c3c610a7da9ef0cea132c0672a13c5bb9723085fcbc1dc16694efd8fdd7d41a",
+    "task.toml": "1e091bbeb02be2b3c0eb13753414983d98ae5ca18ab2cfa26f387a3cb98cd6f5",
+    "tests/conftest.py": "c62d0cb8a27bd359b90162bd814c0124c5636147cd88234644e812e8d529f5fc",
+    "tests/golden.json": "17a7f27b7e104a268882fcd965867efde66917d1abcb4c9e8508f9ad139b637a",
+    "tests/test.sh": "3a22583b693384e2830e268ae2ac7b3b0f85249a124ffb9814e2d87afdeafcc3",
+    "tests/test_recovery.py": "c8fdccbd1ecef574d91c3b8c8a4991f0f75caaddb1e58ba697dc0a6bf0dc83ca",
+    "tests_reference/conftest.py": "f6fb7aac9398428290cd8c8fb8549985e521ed062fef9fee6d74437cd6750e6f",
+    "tests_reference/test_control_plane.py": "3df281287007ff6c7b29867ee3d45641b516a61a68a4642c8c3dbcca602e7b01",
+    "tests_reference/test_reference_behaviour.py": "e12c26f8f45a2d8490c7b38a76e36a6e0636f8940b553955f4c0eefc29a78cb9"
+  }
+}

@@ -1,0 +1,13 @@
+# Repository hygiene scan (public tree, cleanup pass 2026-12-29)
+files_scanned=85
+loopback_address_hits=0
+commit_sha40_hits=0   (excluding docs/manifest.json; its 22 sha256 file hashes are retained)
+forbidden_word_hits=0   (reserved task-marker words)
+secret_prefix_hits=0
+host_local_path_hits=0
+internal_handoff_files_present=0
+drive_letter_pattern_matches=44
+drive_letter_matches_in_url_schemes=38
+drive_letter_matches_in_python_string_literals=6   (escaped newline sequences, not paths)
+drive_letter_matches_local_file_paths=0
+note=checks were run over all text files in this tree; docs/manifest.json sha256 hashes are allowed and not treated as commit ids
